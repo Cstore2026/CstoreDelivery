@@ -74,3 +74,7 @@ body.dark .customer-map{background:#392034}
 @media(max-width:1080px){.map-result-layout,.two-pricing-columns{grid-template-columns:1fr}.manual-address-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}}
 @media(max-width:740px){.admin-grid.triple,.management-branches,.result-stack{grid-template-columns:1fr}.manual-address-grid{grid-template-columns:1fr}.customer-map{height:315px}.header-actions{justify-content:flex-start}.section-title .btn{width:auto}}
 @media(max-width:480px){.tariff-row{grid-template-columns:1fr 1fr}.tariff-row .btn{width:100%}.tariff-labels{display:none}.header{padding:16px}.card{padding:16px}.title-block h1{font-size:24px}}
+
+/* Per-branch pricing editor */
+#pricingScopeStatus{margin:8px 0 14px}
+.tariff-row input[readonly]{opacity:.8;cursor:default}

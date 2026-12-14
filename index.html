@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f02b8d" />
   <title>C Store — حساب تكلفة التوصيل</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=branch-pricing-1" />
 </head>
 <body>
   <div class="page-watermark"><img src="logo.jpg" alt=""></div>
@@ -45,13 +45,22 @@
 
       <div class="admin-item section-space">
         <div class="section-title"><h3>إعدادات التسعير</h3><span class="status">Admin فقط</span></div>
-        <div class="field mode-field"><label for="pricingMode">نظام التسعير النشط</label><select id="pricingMode"><option value="cumulative">التسعير التراكمي</option><option value="perKmTier">إجمالي الكيلومترات × سعر الكيلو في الشريحة</option></select></div>
-        <p class="small">كل كسر في المسافة يُجبر لأعلى كيلومتر كامل قبل اختيار الشريحة. الأسعار نفسها لجميع الفروع.</p>
+        <div class="field"><label for="pricingScope">اختيار التسعيرة / الفرع</label><select id="pricingScope"><option value="">التسعيرة العامة لجميع الفروع</option></select></div>
+        <p id="pricingScopeStatus" class="small" role="status"></p>
+        <div class="field mode-field"><label for="pricingMode">نظام التسعير النشط</label><select id="pricingMode"><option value="cumulative">التسعير التراكمي</option><option value="perKmTier">إجمالي الكيلومترات × سعر الكيلو في الشريحة</option><option value="minimumCharge">حد أدنى + سعر الكيلو الإضافي</option></select></div>
+        <p class="small">النظامان القديمان يجبران المسافة لأعلى كيلومتر كامل قبل اختيار الشريحة. نظام الحد الأدنى له طريقة تقريب مستقلة. كل فرع يرث التسعيرة العامة إلا إذا حفظت له تسعيرة خاصة مستقلة.</p>
         <div class="two-pricing-columns">
           <section class="tariff-section"><h3>التسعير التراكمي</h3><p class="small">أول شريحة مبلغ ثابت؛ وبعدها كل شريحة تُحسب على الكيلومترات الإضافية فقط. اترك نهاية آخر شريحة فارغة إذا كانت مفتوحة.</p><div class="tariff-labels"><span>من كم</span><span>إلى كم</span><span>مبلغ ثابت / سعر كيلو</span><span>الإجراء</span></div><div id="cumulativeTierRows"></div><button class="btn secondary" id="addCumulativeTierButton" type="button">+ شريحة تراكمي</button></section>
           <section class="tariff-section"><h3>سعر الكيلو حسب الشريحة</h3><p class="small">إجمالي الكيلومترات × سعر الكيلو في الشريحة المناسبة. لو المسافة خارج آخر شريحة، لا يظهر سعر.</p><div class="tariff-labels"><span>من كم</span><span>إلى كم</span><span>سعر الكيلو</span><span>الإجراء</span></div><div id="perKmTierRows"></div><button class="btn secondary" id="addPerKmTierButton" type="button">+ شريحة سعر كيلو</button></section>
         </div>
-        <div class="btn-row"><button class="btn primary" id="savePricingButton" type="button">حفظ نظام التسعير</button></div>
+        <section class="tariff-section section-space" id="minimumChargeFields">
+          <h3>الحد الأدنى + سعر الكيلو الإضافي</h3>
+          <p class="small">أول شريحة مبلغ ثابت (افتراضيًا 35 جنيه حتى 3.5 كم). بعد ذلك تُحسب الزيادة بسعر كل شريحة (افتراضيًا 10 جنيه/كم). اترك نهاية آخر شريحة فارغة للتوصيل دون حد أقصى.</p>
+          <div class="tariff-labels"><span>من كم</span><span>إلى كم</span><span>مبلغ ثابت / سعر كيلو</span><span>الإجراء</span></div>
+          <div id="minimumTierRows"></div><button class="btn secondary" id="addMinimumTierButton" type="button">+ إضافة شريحة حد أدنى</button>
+          <div class="field"><label for="minimumRounding">طريقة حساب الكسور بعد الحد الأدنى</label><select id="minimumRounding"><option value="exact">المسافة الفعلية (بدون جبر)</option><option value="ceilExtra">جبر الكيلومترات الإضافية فقط لأعلى</option></select></div>
+        </section>
+        <div class="btn-row"><button class="btn primary" id="savePricingButton" type="button">حفظ التسعيرة المحددة</button><button class="btn secondary" id="resetBranchPricingButton" type="button" disabled>إرجاع الفرع للتسعيرة العامة</button><button class="btn secondary" id="cancelPricingButton" type="button">إلغاء التعديلات</button></div>
         <p class="small">تغيير كلمة مرور الحسابات وإنشاء حساب المشرف يتمان من Firebase Authentication Console.</p>
       </div>
     </section>
@@ -105,6 +114,6 @@
 
     <section class="card compare-card"><h2>جميع الفروع — المسافة والتكلفة</h2><div id="allBranchesResults" class="muted">هنا هتشوف المسافة والتكلفة من كل فرع بعد البحث.</div></section>
   </main>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=branch-pricing-1"></script>
 </body>
 </html>
