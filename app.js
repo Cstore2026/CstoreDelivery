@@ -3,6 +3,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
 import { getFirestore, collection, doc, getDocs, getDoc, addDoc, updateDoc, setDoc, onSnapshot, FieldPath, deleteField } from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js';
 import { firebaseConfig, googleMapsApiKey } from './config.js';
 import { normalizePricing, validatePricing, calculateDeliveryCost, pricingForBranch } from './pricing.mjs?v=branch-pricing-1';
+import { servesCustomer } from './giza.mjs?v=1';
 
 // Shared logins. Only these three emails have access; enforced again by firestore.rules.
 const EMAIL_ROLES = Object.freeze({
@@ -470,8 +471,9 @@ function showComparison(results,failedIds){
     tbody.append(row);
   }
   for(const b of branches.slice().sort(branchOrder).filter(b=>!isArchived(b))){
-    if(isEligible(b)&&!failedIds.has(b.id))continue;
-    const description=isEligible(b)?'تعذّر حساب الطريق':branchStatus(b);
+    const zoned=isEligible(b)&&!servesCustomer(b,customerCoords);
+    if(isEligible(b)&&!zoned&&!failedIds.has(b.id))continue;
+    const description=zoned?'خارج النطاق (الجيزة فقط)':isEligible(b)?'تعذّر حساب الطريق':branchStatus(b);
     const row=createRow(b.name,'—','—',description);row.classList.add('unavailable');tbody.append(row);
   }
   table.append(tbody);wrap.append(table);host.append(wrap);
@@ -481,7 +483,7 @@ async function calculate(){
   if(!customerCoords){setMessage('warn','حدد موقع العميل أولًا على الخريطة.');return;}
   if(!$('locationConfirmed').checked){setMessage('warn','لازم العميل يؤكد إن الموقع الظاهر هو مكان التسليم قبل حساب السعر.');return;}
   if(!pricingReady||!branchesReady){setMessage('warn','بيانات التسعير والفروع غير جاهزة؛ أعد المحاولة بعد التحميل.');return;}
-  const available=activeBranches();if(!available.length){resetResult('كل الفروع مقفولة أو غير مفعّلة حاليًا.');setMessage('warn','لا يوجد أي فرع مفتوح ومفعّل حاليًا.');return;}
+  const available=activeBranches().filter(b=>servesCustomer(b,customerCoords));if(!available.length){resetResult('كل الفروع مقفولة أو غير مفعّلة حاليًا.');setMessage('warn','لا يوجد أي فرع مفتوح ومفعّل حاليًا.');return;}
   const serial=++calcSerial;const current=customerCoords;
   const configs=new Map(available.map(b=>[b.id,pricingForBranch(pricing,branchOverrides,b.id)]));
   const btn=$('calculateButton');btn.disabled=true;setMessage('info',`جاري حساب الطريق من ${available.length} فروع...`);
