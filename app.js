@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.2.1/firebas
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
 import { getFirestore, collection, doc, getDocs, getDoc, addDoc, updateDoc, setDoc, onSnapshot, FieldPath, deleteField } from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js';
 import { firebaseConfig, googleMapsApiKey } from './config.js';
-import { normalizePricing, validatePricing, calculateDeliveryCost, pricingForBranch } from './pricing.mjs?v=branch-pricing-1';
+import { normalizePricing, validatePricing, calculateDeliveryCost, pricingForBranch } from './pricing.mjs?v=round5-1';
 import { servesCustomer } from './giza.mjs?v=1';
 
 // Shared logins. Only these three emails have access; enforced again by firestore.rules.

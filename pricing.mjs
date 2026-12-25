@@ -75,7 +75,7 @@ export function validatePricing(config) {
 export function calculateDeliveryCost(distanceKm, config) {
   if (typeof distanceKm !== 'number' || !Number.isFinite(distanceKm) || distanceKm < 0) return null;
   let km = Math.ceil(distanceKm - 1e-9);
-  const roundCurrency = n => Math.round((n + Number.EPSILON) * 100) / 100;
+  const roundCurrency = n => Math.round((n + Number.EPSILON) / 5) * 5; // nearest 5 EGP, same rule as the website (Magento Pricing.php)
   if (config.activeMode === 'minimumCharge') {
     const first = (config.minimumTiers ?? DEFAULT_MINIMUM_TIERS)[0];
     if (!first) return null;
