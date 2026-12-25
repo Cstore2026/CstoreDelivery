@@ -423,9 +423,12 @@ async function convertLink(){
 
 async function roadRoute(branch,customer,Route,config){
   try{
-    const {routes}=await Route.computeRoutes({origin:normalizeCoord(branch),destination:customer,travelMode:'DRIVING',routingPreference:'TRAFFIC_AWARE',fields:['distanceMeters','durationMillis','path']});
-    const route=routes?.[0];if(!route||!Number.isFinite(route.distanceMeters))throw new Error('Route missing');
-    return {branch,distanceMeters:route.distanceMeters,durationMillis:route.durationMillis??null,path:route.path??[],price:validatePricing(config)?null:calculateDeliveryCost(route.distanceMeters/1000,config),config};
+    const {routes}=await Route.computeRoutes({origin:normalizeCoord(branch),destination:customer,travelMode:'DRIVING',routingPreference:'TRAFFIC_AWARE',requestedReferenceRoutes:['SHORTER_DISTANCE'],fields:['distanceMeters','durationMillis','path']});
+    // The fee uses the shortest route Google offers, not the fastest. Same rule as the website (Magento OrsClient).
+    const valid=(routes??[]).filter(r=>Number.isFinite(r.distanceMeters));if(!valid.length)throw new Error('Route missing');
+    const route=valid.reduce((a,b)=>b.distanceMeters<a.distanceMeters?b:a);
+    const times=valid.map(r=>r.durationMillis).filter(Number.isFinite);
+    return {branch,distanceMeters:route.distanceMeters,durationMillis:times.length?Math.min(...times):null,path:route.path??[],price:validatePricing(config)?null:calculateDeliveryCost(route.distanceMeters/1000,config),config};
   }catch(e){console.warn('Route failed',branch.id,e);return {branch,error:true};}
 }
 async function mapRoadPath(result){
